@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanner QR Absensi SMAN 1 CIMARGA</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #eef3f8;
+      color: #183153;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: auto;
+    }
+
+    .header {
+      background: #17365d;
+      color: white;
+      padding: 24px;
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px #00000012;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #087b43;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    button:disabled { opacity: .5; }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    #status {
+      text-align: center;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .error { color: #c62828; font-weight: bold; }
+    .success { color: #087b43; font-weight: bold; }
+
+    .footer {
+      text-align: center;
+      color: #777;
+      font-size: 12px;
+      padding: 12px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h2>SCANNER QR CODE</h2>
+    <div>ABSENSI SISWA</div>
+    <div>SMAN 1 CIMARGA</div>
+  </div>
+
+  <div class="card">
+    <div id="reader"></div>
+
+    <button id="startButton" onclick="mulaiScan()">
+      AKTIFKAN KAMERA
+    </button>
+
+    <button id="stopButton"
+      onclick="berhentiScan()"
+      style="display:none;background:#b3261e">
+      HENTIKAN KAMERA
+    </button>
+  </div>
+
+  <div class="card">
+    <div id="status">
+      Tekan AKTIFKAN KAMERA untuk mulai memindai QR Code siswa.
+    </div>
+  </div>
+
+  <div class="footer">
+    Sistem Absensi Digital<br>
+    SMAN 1 CIMARGA
+  </div>
+
+</div>
+
+<script>
+  let scanner = null;
+  let aktif = false;
+  let terkirim = false;
+
+  const status = document.getElementById('status');
+  const tombolMulai = document.getElementById('startButton');
+  const tombolStop = document.getElementById('stopButton');
+
+  function tampilkan(pesan, kelas = '') {
+    status.className = kelas;
+    status.textContent = pesan;
+  }
+
+  async function mulaiScan() {
+    if (aktif) return;
+
+    terkirim = false;
+    tombolMulai.disabled = true;
+    tampilkan('Menghubungkan ke kamera...');
+
+    try {
+      if (!window.isSecureContext ||
+          !navigator.mediaDevices ||
+          !navigator.mediaDevices.getUserMedia) {
+        throw new Error(
+          'Halaman harus dibuka melalui HTTPS dan browser harus mendukung kamera.'
+        );
+      }
+
+      if (typeof Html5Qrcode === 'undefined') {
+        throw new Error('Library pemindai QR gagal dimuat. Periksa koneksi internet.');
+      }
+
+      scanner = new Html5Qrcode('reader');
+
+      const konfigurasi = {
+        fps: 10,
+        qrbox: { width: 230, height: 230 },
+        aspectRatio: 1
+      };
+
+      try {
+        await scanner.start(
+          { facingMode: 'environment' },
+          konfigurasi,
+          qrBerhasil,
+          () => {}
+        );
+      } catch (e) {
+        const daftar = await Html5Qrcode.getCameras();
+
+        if (!daftar || daftar.length === 0) {
+          throw new Error('Kamera tidak ditemukan.');
+        }
+
+        await scanner.start(
+          daftar[0].id,
+          konfigurasi,
+          qrBerhasil,
+          () => {}
+        );
+      }
+
+      aktif = true;
+      tombolMulai.style.display = 'none';
+      tombolStop.style.display = 'block';
+
+      tampilkan(
+        'KAMERA AKTIF. Arahkan kamera ke QR Code kartu siswa.',
+        'success'
+      );
+
+    } catch (e) {
+      aktif = false;
+
+      tampilkan(
+        'KAMERA GAGAL: ' + (e.message || String(e)),
+        'error'
+      );
+
+      if (scanner) {
+        try { await scanner.clear(); } catch (_) {}
+        scanner = null;
+      }
+
+      tombolMulai.disabled = false;
+    }
+  }
+
+  async function qrBerhasil(teksQR) {
+    if (terkirim) return;
+
+    terkirim = true;
+
+    tampilkan('QR CODE BERHASIL DIBACA. Mengirim data...', 'success');
+
+    if (scanner && aktif) {
+      try { await scanner.stop(); } catch (_) {}
+      aktif = false;
+    }
+
+    tombolStop.style.display = 'none';
+
+    // Mengirim hasil scan kepada halaman aplikasi absensi
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({
+        type: 'ABSENSI_QR_RESULT',
+        qrId: teksQR
+      }, '*');
+
+      tampilkan(
+        'QR Code berhasil dibaca. Mengembalikan hasil ke aplikasi absensi...',
+        'success'
+      );
+
+      setTimeout(() => window.close(), 1000);
+
+    } else {
+      // Jika dibuka langsung, tampilkan hasil QR
+      tampilkan(
+        'QR Code terbaca: ' + teksQR +
+        '. Halaman ini dibuka tanpa aplikasi absensi induk.',
+        'success'
+      );
+
+      tombolMulai.style.display = 'block';
+      tombolMulai.disabled = false;
+    }
+  }
+
+  async function berhentiScan() {
+    if (scanner && aktif) {
+      try {
+        await scanner.stop();
+        await scanner.clear();
+      } catch (_) {}
+    }
+
+    scanner = null;
+    aktif = false;
+
+    tombolStop.style.display = 'none';
+    tombolMulai.style.display = 'block';
+    tombolMulai.disabled = false;
+
+    tampilkan('Kamera dihentikan. Tekan tombol untuk memulai kembali.');
+  }
+</script>
+
+</body>
+</html>
