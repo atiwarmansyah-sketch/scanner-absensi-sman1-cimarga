@@ -130,6 +130,107 @@ let batasWaktuHasil = null;
     status.className = kelas;
     status.textContent = pesan;
   }
+  // ==========================================
+// NOTIFIKASI SUARA
+// ==========================================
+function bunyikanBeep(frekuensi, durasi) {
+  try {
+    if (!audioContext) return;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frekuensi;
+
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + durasi
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + durasi);
+  } catch (e) {
+    console.log('Suara notifikasi tidak tersedia:', e);
+  }
+}
+
+function bunyiBerhasil() {
+  bunyikanBeep(1200, 0.15);
+}
+
+function bunyiDuplikat() {
+  bunyikanBeep(700, 0.15);
+
+  setTimeout(function() {
+    bunyikanBeep(700, 0.15);
+  }, 250);
+}
+
+function bunyiGagal() {
+  bunyikanBeep(350, 0.65);
+}
+
+// ==========================================
+// MENERIMA HASIL DARI APLIKASI E-ABSENSI
+// ==========================================
+window.addEventListener('message', function(event) {
+  if (event.source !== window.opener) return;
+
+  const data = event.data;
+
+  if (!data || data.type !== 'ABSENSI_SCAN_RESULT') return;
+
+  if (batasWaktuHasil) {
+    clearTimeout(batasWaktuHasil);
+    batasWaktuHasil = null;
+  }
+
+  if (data.kategori === 'BERHASIL') {
+    bunyiBerhasil();
+
+    tampilkan(
+      'ABSENSI BERHASIL\\n' +
+      'Nama: ' + (data.nama || '-') + '\\n' +
+      'Kelas: ' + (data.kelas || '-') + '\\n' +
+      'Jenis: ' + (data.aksi || '-') + '\\n' +
+      'Jam: ' + (data.jam || '-'),
+      'success'
+    );
+
+  } else if (data.kategori === 'DUPLIKAT') {
+    bunyiDuplikat();
+
+    tampilkan(
+      'ABSENSI DUPLIKAT\\n' + (data.message || 'Absensi sudah tercatat.'),
+      'duplicate'
+    );
+
+  } else {
+    bunyiGagal();
+
+    tampilkan(
+      'ABSENSI GAGAL\\n' + (data.message || 'Absensi tidak dapat diproses.'),
+      'error'
+    );
+  }
+
+  // Beri waktu agar hasil terbaca sebelum scan berikutnya
+  setTimeout(function() {
+    terkirim = false;
+
+    if (aktif) {
+      tampilkan(
+        'KAMERA AKTIF. Silakan pindai QR siswa berikutnya.',
+        'success'
+      );
+    }
+  }, 2500);
+});
 
   async function mulaiScan() {
     if (aktif) return;
