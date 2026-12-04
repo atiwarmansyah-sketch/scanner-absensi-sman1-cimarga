@@ -237,18 +237,23 @@ window.addEventListener('message', function(event) {
   );
 }
 
-  // Beri waktu agar hasil terbaca sebelum scan berikutnya
-  setTimeout(function() {
-    terkirim = false;
+// Beri waktu agar hasil terbaca sebelum scan berikutnya
+if (timerNotifikasi) {
+  clearTimeout(timerNotifikasi);
+}
 
-    if (aktif) {
-      tampilkan(
-        'KAMERA AKTIF. Silakan pindai QR siswa berikutnya.',
-        'success'
-      );
-    }
-  }, 2500);
-});
+timerNotifikasi = setTimeout(function() {
+  terkirim = false;
+
+  if (aktif) {
+    tampilkan(
+      'KAMERA AKTIF. Silakan pindai QR siswa berikutnya.',
+      'success'
+    );
+  }
+
+  timerNotifikasi = null;
+}, 2500);
 
   async function mulaiScan() {
     if (aktif) return;
