@@ -205,46 +205,6 @@
     }
   }
 
-  async function qrBerhasil(teksQR) {
-    if (terkirim) return;
-
-    terkirim = true;
-
-    tampilkan('QR CODE BERHASIL DIBACA. Mengirim data...', 'success');
-
-    if (scanner && aktif) {
-      try { await scanner.stop(); } catch (_) {}
-      aktif = false;
-    }
-
-    tombolStop.style.display = 'none';
-
-    // Mengirim hasil scan kepada halaman aplikasi absensi
-    if (window.opener && !window.opener.closed) {
-      window.opener.postMessage({
-        type: 'ABSENSI_QR_RESULT',
-        qrId: teksQR
-      }, '*');
-
-      tampilkan(
-        'QR Code berhasil dibaca. Mengembalikan hasil ke aplikasi absensi...',
-        'success'
-      );
-
-      setTimeout(() => window.close(), 1000);
-
-    } else {
-      // Jika dibuka langsung, tampilkan hasil QR
-      tampilkan(
-        'QR Code terbaca: ' + teksQR +
-        '. Halaman ini dibuka tanpa aplikasi absensi induk.',
-        'success'
-      );
-
-      tombolMulai.style.display = 'block';
-      tombolMulai.disabled = false;
-    }
-  }
 async function qrBerhasil(teksQR) {
   if (terkirim) return;
 
