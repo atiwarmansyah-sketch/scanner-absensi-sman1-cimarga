@@ -217,22 +217,24 @@ window.addEventListener('message', function(event) {
       'success'
     );
 
-  } else if (data.kategori === 'DUPLIKAT') {
-    bunyiDuplikat();
+} else if (data.kategori === 'DUPLIKAT') {
+  bunyiDuplikat();
 
-    tampilkan(
-      'ABSENSI DUPLIKAT\\n' + (data.message || 'Absensi sudah tercatat.'),
-      'duplicate'
-    );
+  tampilkan(
+    'ABSENSI DUPLIKAT\n' +
+    (data.message || 'Absensi sudah tercatat.'),
+    'duplicate'
+  );
 
-  } else {
-    bunyiGagal();
+} else {
+  bunyiGagal();
 
-    tampilkan(
-      'ABSENSI GAGAL\\n' + (data.message || 'Absensi tidak dapat diproses.'),
-      'error'
-    );
-  }
+  tampilkan(
+    'ABSENSI GAGAL\n' +
+    (data.message || 'Absensi tidak dapat diproses.'),
+    'error'
+  );
+}
 
   // Beri waktu agar hasil terbaca sebelum scan berikutnya
   setTimeout(function() {
