@@ -245,7 +245,49 @@
       tombolMulai.disabled = false;
     }
   }
+async function qrBerhasil(teksQR) {
+  if (terkirim) return;
 
+  terkirim = true;
+
+  tampilkan(
+    'QR CODE BERHASIL DIBACA. Mengirim data...',
+    'success'
+  );
+
+  // Kirim hasil scan ke aplikasi E-ABSENSI
+  if (window.opener && !window.opener.closed) {
+    window.opener.postMessage({
+      type: 'ABSENSI_QR_RESULT',
+      qrId: teksQR
+    }, '*');
+
+    tampilkan(
+      'QR terkirim. Kamera tetap aktif. Siap memindai siswa berikutnya.',
+      'success'
+    );
+
+  } else {
+    tampilkan(
+      'QR Code terbaca: ' + teksQR +
+      '. Aplikasi E-ABSENSI tidak terhubung.',
+      'error'
+    );
+  }
+
+  // Jeda agar QR yang sama tidak terbaca berulang kali
+  setTimeout(function() {
+    terkirim = false;
+
+    if (aktif) {
+      tampilkan(
+        'KAMERA AKTIF. Silakan pindai QR siswa berikutnya.',
+        'success'
+      );
+    }
+  }, 1200);
+}
+  
   async function berhentiScan() {
     if (scanner && aktif) {
       try {
