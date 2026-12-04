@@ -384,7 +384,20 @@ async function qrBerhasil(teksQR) {
   }
 }
   
-  async function berhentiScan() {
+async function berhentiScan() {
+
+    if (batasWaktuHasil) {
+      clearTimeout(batasWaktuHasil);
+      batasWaktuHasil = null;
+    }
+
+    if (timerNotifikasi) {
+      clearTimeout(timerNotifikasi);
+      timerNotifikasi = null;
+    }
+
+    terkirim = false;
+
     if (scanner && aktif) {
       try {
         await scanner.stop();
@@ -400,7 +413,7 @@ async function qrBerhasil(teksQR) {
     tombolMulai.disabled = false;
 
     tampilkan('Kamera dihentikan. Tekan tombol untuk memulai kembali.');
-  }
+}
 </script>
 
 </body>
