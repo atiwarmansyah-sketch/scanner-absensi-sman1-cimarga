@@ -116,9 +116,11 @@
 </div>
 
 <script>
-  let scanner = null;
-  let aktif = false;
-  let terkirim = false;
+let scanner = null;
+let aktif = false;
+let terkirim = false;
+let audioContext = null;
+let batasWaktuHasil = null;
 
   const status = document.getElementById('status');
   const tombolMulai = document.getElementById('startButton');
