@@ -347,7 +347,15 @@ timerNotifikasi = setTimeout(function() {
       tombolMulai.disabled = false;
     }
   }
+  
+function qrTidakTerlihat() {
+  if (!qrTerakhirTerbaca || timerQrHilang) return;
 
+  timerQrHilang = setTimeout(function() {
+    qrTerakhirTerbaca = '';
+    timerQrHilang = null;
+  }, 1200);
+}
 async function qrBerhasil(teksQR) {
   if (terkirim) return;
 
