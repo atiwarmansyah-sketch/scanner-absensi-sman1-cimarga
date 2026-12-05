@@ -361,16 +361,17 @@ async function qrBerhasil(teksQR) {
 
   if (!teksQR) return;
 
-  // QR yang sama tidak dikirim berulang selama masih terlihat
-  if (teksQR === qrTerakhirTerbaca) return;
-
-  // QR baru hanya diproses jika proses sebelumnya sudah selesai
-  if (terkirim) return;
-
+  // QR kembali terlihat, batalkan timer QR hilang
   if (timerQrHilang) {
     clearTimeout(timerQrHilang);
     timerQrHilang = null;
   }
+
+  // QR yang sama tidak dikirim berulang
+  if (teksQR === qrTerakhirTerbaca) return;
+
+  // Jangan kirim QR baru selama menunggu hasil sebelumnya
+  if (terkirim) return;
 
   qrTerakhirTerbaca = teksQR;
   terkirim = true;
