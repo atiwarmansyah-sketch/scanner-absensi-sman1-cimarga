@@ -305,7 +305,7 @@ timerNotifikasi = setTimeout(function() {
           { facingMode: 'environment' },
           konfigurasi,
           qrBerhasil,
-          () => {}
+          qrTidakTerlihat
         );
       } catch (e) {
         const daftar = await Html5Qrcode.getCameras();
@@ -318,7 +318,7 @@ timerNotifikasi = setTimeout(function() {
           daftar[0].id,
           konfigurasi,
           qrBerhasil,
-          () => {}
+          qrTidakTerlihat
         );
       }
 
