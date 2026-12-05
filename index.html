@@ -357,8 +357,22 @@ function qrTidakTerlihat() {
   }, 1200);
 }
 async function qrBerhasil(teksQR) {
+  teksQR = String(teksQR || '').trim();
+
+  if (!teksQR) return;
+
+  // QR yang sama tidak dikirim berulang selama masih terlihat
+  if (teksQR === qrTerakhirTerbaca) return;
+
+  // QR baru hanya diproses jika proses sebelumnya sudah selesai
   if (terkirim) return;
 
+  if (timerQrHilang) {
+    clearTimeout(timerQrHilang);
+    timerQrHilang = null;
+  }
+
+  qrTerakhirTerbaca = teksQR;
   terkirim = true;
 
   tampilkan(
@@ -367,14 +381,11 @@ async function qrBerhasil(teksQR) {
   );
 
   if (window.opener && !window.opener.closed) {
-
     window.opener.postMessage({
       type: 'ABSENSI_QR_RESULT',
       qrId: teksQR
     }, '*');
 
-    // Jika aplikasi induk tidak memberikan jawaban,
-    // buka kembali scanner setelah 8 detik.
     batasWaktuHasil = setTimeout(function() {
       terkirim = false;
 
@@ -382,6 +393,8 @@ async function qrBerhasil(teksQR) {
         'BELUM ADA JAWABAN DARI E-ABSENSI. Periksa koneksi atau aplikasi induk.',
         'error'
       );
+
+      batasWaktuHasil = null;
     }, 8000);
 
   } else {
