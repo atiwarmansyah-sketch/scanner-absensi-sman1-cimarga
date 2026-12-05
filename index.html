@@ -415,12 +415,19 @@ async function berhentiScan() {
       batasWaktuHasil = null;
     }
 
-    if (timerNotifikasi) {
-      clearTimeout(timerNotifikasi);
-      timerNotifikasi = null;
-    }
+if (timerNotifikasi) {
+  clearTimeout(timerNotifikasi);
+  timerNotifikasi = null;
+}
 
-    terkirim = false;
+if (timerQrHilang) {
+  clearTimeout(timerQrHilang);
+  timerQrHilang = null;
+}
+
+qrTerakhirTerbaca = '';
+
+terkirim = false;
 
     if (scanner && aktif) {
       try {
